@@ -1,8 +1,10 @@
-# Fabian's Gaming Paradise - TicTacToe
+# Fabian's Gaming Paradise
 
-Spring Boot TicTacToe project with:
-- game creation and in-memory game state
-- bot difficulties (easy, medium, hard)
+Spring Boot game platform with multiple games and live updates:
+- TicTacToe (3x3)
+- Connect Four / Vier Gewinnt (7x7)
+- in-memory game state per game ID
+- bot difficulties (`easy`, `medium`, `hard`) per game
 - live game updates via SSE
 - bilingual UI (German/English) using translation files
 - backend + frontend tests (including Selenium/HtmlUnit)
@@ -27,6 +29,33 @@ On Windows PowerShell:
 Then open:
 - `http://localhost:8080/`
 
+## Available games
+
+- TicTacToe
+  - symbol selection (`X` / `O`)
+  - difficulty selection
+  - live status, active turn, move wait timer
+  - win/draw/lose end states with animations
+- Connect Four (7x7)
+  - animated coin drop and bot move preview
+  - same difficulty model (`easy`, `medium`, `hard`)
+  - live status, active turn, move counter, move wait timer
+  - win/draw/lose end states with animations
+
+## Screenshots
+
+### Stats page
+
+![Stats page](docs/screenshots/stats.png)
+
+### TicTacToe
+
+![TicTacToe](docs/screenshots/tictactoe.png)
+
+### Connect Four
+
+![Connect Four](docs/screenshots/connect4.png)
+
 ## Run tests
 
 ```bash
@@ -44,4 +73,5 @@ On Windows PowerShell:
 - `src/main/java` - backend (engine, controllers, DTOs)
 - `src/main/resources/static` - frontend (HTML/CSS/JS + i18n JSON files)
 - `src/test/java` - unit/integration/frontend tests
+- `docs/screenshots` - README screenshots
 - `.github/workflows` - CI pipelines
