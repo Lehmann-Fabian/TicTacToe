@@ -46,15 +46,15 @@ Then open:
 
 ### Stats page
 
-![Stats page](docs/screenshots/stats.png)
+<img src="docs/screenshots/stats.png" alt="Stats page" width="700" />
 
 ### TicTacToe
 
-![TicTacToe](docs/screenshots/tictactoe.png)
+<img src="docs/screenshots/tictactoe.png" alt="TicTacToe" width="700" />
 
 ### Connect Four
 
-![Connect Four](docs/screenshots/connect4.png)
+<img src="docs/screenshots/connect4.png" alt="Connect Four" width="700" />
 
 ## Run tests
 
