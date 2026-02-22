@@ -8,6 +8,10 @@ import com.example.tictactoe.engine.connect4bot.ConnectFourBotStrategy;
 import com.example.tictactoe.engine.connect4bot.ConnectFourEasyBot;
 import com.example.tictactoe.engine.connect4bot.ConnectFourHardBot;
 import com.example.tictactoe.engine.connect4bot.ConnectFourMediumBot;
+import com.example.tictactoe.engine.nimbot.NimBotStrategy;
+import com.example.tictactoe.engine.nimbot.NimEasyBot;
+import com.example.tictactoe.engine.nimbot.NimHardBot;
+import com.example.tictactoe.engine.nimbot.NimMediumBot;
 import com.example.tictactoe.web.dto.DifficultyStatsView;
 import com.example.tictactoe.web.dto.GameStatisticsView;
 import com.example.tictactoe.web.dto.GameView;
@@ -40,6 +44,11 @@ public class GameService {
             Difficulty.EASY, new ConnectFourEasyBot(),
             Difficulty.MEDIUM, new ConnectFourMediumBot(),
             Difficulty.HARD, new ConnectFourHardBot()
+    );
+    private final Map<Difficulty, NimBotStrategy> nimBotsByDifficulty = Map.of(
+            Difficulty.EASY, new NimEasyBot(),
+            Difficulty.MEDIUM, new NimMediumBot(),
+            Difficulty.HARD, new NimHardBot()
     );
 
     public PlayableGame createGame(Difficulty difficulty, PlayerSymbol playerSymbol) {
@@ -169,6 +178,9 @@ public class GameService {
         if (gameType == GameType.CONNECT4) {
             return ConnectFourState.create(id, difficulty, playerSymbol);
         }
+        if (gameType == GameType.NIM) {
+            return NimState.create(id, difficulty, playerSymbol);
+        }
         throw new IllegalArgumentException("Unknown game type: " + gameType);
     }
 
@@ -227,6 +239,10 @@ public class GameService {
             playConnect4Bot((ConnectFourState) game, botSymbol);
             return;
         }
+        if (game.getGameType() == GameType.NIM) {
+            playNimBot((NimState) game, botSymbol);
+            return;
+        }
         throw new IllegalStateException("Unsupported game type for bot.");
     }
 
@@ -246,6 +262,15 @@ public class GameService {
         }
         int column = strategy.chooseColumn(game, botSymbol);
         game.makeMove(column, botSymbol);
+    }
+
+    private void playNimBot(NimState game, PlayerSymbol botSymbol) {
+        NimBotStrategy strategy = nimBotsByDifficulty.get(game.getDifficulty());
+        if (strategy == null) {
+            throw new IllegalStateException("No bot strategy configured for difficulty " + game.getDifficulty());
+        }
+        int take = strategy.chooseTakeCount(game, botSymbol);
+        game.makeMove(take, botSymbol);
     }
 
     private void removeEmitter(UUID gameId, SseEmitter emitter) {

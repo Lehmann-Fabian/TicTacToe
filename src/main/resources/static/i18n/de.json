@@ -35,6 +35,8 @@
   "ttt_name": "TicTacToe",
   "c4_name": "Vier Gewinnt",
   "c4_subtitle": "7x7 Klassiker mit fallenden Steinen gegen Bot.",
+  "nim_name": "Nim",
+  "nim_subtitle": "10 Streichhoelzer, pro Zug 1-3 nehmen. Wer das letzte nimmt, gewinnt.",
   "config_game": "Spiel konfigurieren",
   "selected_game": "Ausgewaehltes Spiel: {game}",
   "ttt_subtitle": "3x3 Klassiker gegen Bot (Leicht, Mittel, Schwer).",
@@ -66,6 +68,12 @@
   "draw_message": "Stark gespielt. Es ist unentschieden.",
   "result_label": "Ergebnis",
   "new_game": "Neues Spiel",
+  "nim_take_1": "Nehme 1",
+  "nim_take_2": "Nehme 2",
+  "nim_take_3": "Nehme 3",
+  "nim_player_stack": "Dein Stapel",
+  "nim_bot_stack": "Bot-Stapel",
+  "nim_remaining": "Verbleibend",
 
   "diff_easy": "Leicht",
   "diff_medium": "Mittel",
@@ -75,5 +83,6 @@
   "winner_draw": "Unentschieden",
   "winner_none": "-",
   "game_type_ttt": "TicTacToe",
-  "game_type_c4": "Vier Gewinnt"
+  "game_type_c4": "Vier Gewinnt",
+  "game_type_nim": "Nim"
 }

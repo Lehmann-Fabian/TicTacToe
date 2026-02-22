@@ -25,7 +25,7 @@ public class GameController {
             @RequestParam PlayerSymbol playerSymbol
     ) {
         var game = gameService.createGame(gameType, difficulty, playerSymbol);
-        String path = game.getGameType() == GameType.CONNECT4 ? "connect4" : "tictactoe";
+        String path = resolvePath(game.getGameType());
         return "redirect:/game/" + path + "/" + game.getId() + "/";
     }
 
@@ -37,6 +37,21 @@ public class GameController {
     @GetMapping({"/game/connect4/{gameId}", "/game/connect4/{gameId}/"})
     public String connect4Page(@PathVariable String gameId) {
         return gamePage(gameId, GameType.CONNECT4, "/connect4.html");
+    }
+
+    @GetMapping({"/game/nim/{gameId}", "/game/nim/{gameId}/"})
+    public String nimPage(@PathVariable String gameId) {
+        return gamePage(gameId, GameType.NIM, "/nim.html");
+    }
+
+    private String resolvePath(GameType gameType) {
+        if (gameType == GameType.CONNECT4) {
+            return "connect4";
+        }
+        if (gameType == GameType.NIM) {
+            return "nim";
+        }
+        return "tictactoe";
     }
 
     private String gamePage(String gameId, GameType expectedType, String forwardPage) {

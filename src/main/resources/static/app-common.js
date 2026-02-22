@@ -161,6 +161,7 @@
     function formatGameType(value) {
         if (value === "TICTACTOE") return t("game_type_ttt");
         if (value === "CONNECT4") return t("game_type_c4");
+        if (value === "NIM") return t("game_type_nim");
         return value || "-";
     }
 

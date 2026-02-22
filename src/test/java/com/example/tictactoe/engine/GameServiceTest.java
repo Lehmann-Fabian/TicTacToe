@@ -68,4 +68,18 @@ class GameServiceTest {
         assertEquals(7, view.cols());
         assertEquals(PlayerSymbol.X, view.board()[45]);
     }
+
+    @Test
+    void createNimGameAndAcceptTakeMove() {
+        GameService service = new GameService();
+        PlayableGame game = service.createGame(GameType.NIM, Difficulty.EASY, PlayerSymbol.X);
+
+        var view = service.makeMove(game.getId(), 2, PlayerSymbol.X);
+
+        assertEquals(GameType.NIM, view.gameType());
+        assertEquals(1, view.rows());
+        assertEquals(10, view.cols());
+        assertEquals(PlayerSymbol.X, view.board()[0]);
+        assertEquals(PlayerSymbol.X, view.board()[1]);
+    }
 }

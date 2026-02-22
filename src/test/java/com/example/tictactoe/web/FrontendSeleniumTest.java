@@ -92,11 +92,27 @@ class FrontendSeleniumTest {
         assertTrue(driver.findElement(By.id("playerSymbolText")).getText().equals("X"));
     }
 
+    @Test
+    void nimPageLoadsByPath() {
+        UUID gameId = gameService.createGame(GameType.NIM, Difficulty.EASY, PlayerSymbol.X).getId();
+        driver = new HtmlUnitDriver(true);
+
+        driver.get(nimUrl(gameId));
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+        wait.until(d -> !"-".equals(d.findElement(By.id("difficultyText")).getText()));
+
+        assertTrue(driver.findElement(By.id("remainingText")).getText().equals("10"));
+    }
+
     private String gameUrl(UUID gameId) {
         return "http://localhost:" + port + "/game/tictactoe/" + gameId + "/";
     }
 
     private String connect4Url(UUID gameId) {
         return "http://localhost:" + port + "/game/connect4/" + gameId + "/";
+    }
+
+    private String nimUrl(UUID gameId) {
+        return "http://localhost:" + port + "/game/nim/" + gameId + "/";
     }
 }

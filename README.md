@@ -3,6 +3,7 @@
 Spring Boot game platform with multiple games and live updates:
 - TicTacToe (3x3)
 - Connect Four / Vier Gewinnt (7x7)
+- Nim (10 matches, take 1-3)
 - in-memory game state per game ID
 - bot difficulties (`easy`, `medium`, `hard`) per game
 - live game updates via SSE
@@ -41,6 +42,12 @@ Then open:
   - same difficulty model (`easy`, `medium`, `hard`)
   - live status, active turn, move counter, move wait timer
   - win/draw/lose end states with animations
+- Nim
+  - 10 matches, each turn take 1-3, last match wins
+  - animated match movement to player/bot stacks
+  - same difficulty model (`easy`, `medium`, `hard`)
+  - live status, active turn, move counter, remaining matches, move wait timer
+  - win/lose end states with animations
 
 ## Screenshots
 
@@ -55,6 +62,10 @@ Then open:
 ### Connect Four
 
 <img src="docs/screenshots/connect4.png" alt="Connect Four" width="600" />
+
+### Nim
+
+<img src="docs/screenshots/nim.png" alt="Nim" width="600" />
 
 ## Run tests
 

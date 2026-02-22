@@ -50,7 +50,12 @@
                 if (!result.gameId) {
                     throw new Error(AppCommon.t("missing_game_id"));
                 }
-                var path = result.gameType === "CONNECT4" ? "connect4" : "tictactoe";
+                var path = "tictactoe";
+                if (result.gameType === "CONNECT4") {
+                    path = "connect4";
+                } else if (result.gameType === "NIM") {
+                    path = "nim";
+                }
                 window.location.href = "/game/" + path + "/" + encodeURIComponent(result.gameId) + "/";
             })
             .catch(function (err) {
