@@ -27,11 +27,16 @@
   "recent_completed": "Recent completed games",
   "no_recent_games": "No completed games yet",
   "winner": "Winner",
+  "game_type": "Game type",
   "moves": "Moves",
   "duration_seconds": "Duration (s)",
 
   "games_title": "Game Library",
   "ttt_name": "TicTacToe",
+  "c4_name": "Connect Four",
+  "c4_subtitle": "Classic 7x7 with falling coins against bots.",
+  "config_game": "Configure game",
+  "selected_game": "Selected game: {game}",
   "ttt_subtitle": "Classic 3x3 against bots (Easy, Medium, Hard).",
   "start_game": "Start game",
   "config_ttt": "Configure TicTacToe",
@@ -68,5 +73,7 @@
   "winner_player": "Player",
   "winner_bot": "Bot",
   "winner_draw": "Draw",
-  "winner_none": "-"
+  "winner_none": "-",
+  "game_type_ttt": "TicTacToe",
+  "game_type_c4": "Connect Four"
 }

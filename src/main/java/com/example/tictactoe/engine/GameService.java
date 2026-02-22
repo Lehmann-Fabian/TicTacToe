@@ -4,6 +4,10 @@ import com.example.tictactoe.engine.bot.BotStrategy;
 import com.example.tictactoe.engine.bot.EasyRandomBot;
 import com.example.tictactoe.engine.bot.HardBot;
 import com.example.tictactoe.engine.bot.MediumBot;
+import com.example.tictactoe.engine.connect4bot.ConnectFourBotStrategy;
+import com.example.tictactoe.engine.connect4bot.ConnectFourEasyBot;
+import com.example.tictactoe.engine.connect4bot.ConnectFourHardBot;
+import com.example.tictactoe.engine.connect4bot.ConnectFourMediumBot;
 import com.example.tictactoe.web.dto.DifficultyStatsView;
 import com.example.tictactoe.web.dto.GameStatisticsView;
 import com.example.tictactoe.web.dto.GameView;
@@ -25,31 +29,50 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class GameService {
     private static final long SSE_TIMEOUT_MS = 0L;
 
-    private final Map<UUID, GameState> games = new ConcurrentHashMap<>();
+    private final Map<UUID, PlayableGame> games = new ConcurrentHashMap<>();
     private final Map<UUID, List<SseEmitter>> emittersByGameId = new ConcurrentHashMap<>();
-    private final Map<Difficulty, BotStrategy> botsByDifficulty = Map.of(
+    private final Map<Difficulty, BotStrategy> tttBotsByDifficulty = Map.of(
             Difficulty.EASY, new EasyRandomBot(),
             Difficulty.MEDIUM, new MediumBot(),
             Difficulty.HARD, new HardBot()
     );
+    private final Map<Difficulty, ConnectFourBotStrategy> connect4BotsByDifficulty = Map.of(
+            Difficulty.EASY, new ConnectFourEasyBot(),
+            Difficulty.MEDIUM, new ConnectFourMediumBot(),
+            Difficulty.HARD, new ConnectFourHardBot()
+    );
 
-    public GameState createGame(Difficulty difficulty, PlayerSymbol playerSymbol) {
+    public PlayableGame createGame(Difficulty difficulty, PlayerSymbol playerSymbol) {
+        return createGame(GameType.TICTACTOE, difficulty, playerSymbol);
+    }
+
+    public PlayableGame createGame(GameType gameType, Difficulty difficulty, PlayerSymbol playerSymbol) {
         if (difficulty == null) {
-            throw new IllegalArgumentException("Schwierigkeit fehlt.");
+            throw new IllegalArgumentException("Difficulty is required.");
         }
         if (playerSymbol == null) {
-            throw new IllegalArgumentException("Spielersymbol fehlt.");
+            throw new IllegalArgumentException("Player symbol is required.");
         }
+
+        GameType resolvedType = gameType == null ? GameType.TICTACTOE : gameType;
         UUID id = UUID.randomUUID();
-        GameState game = new GameState(id, difficulty, playerSymbol);
+        PlayableGame game = createByType(resolvedType, id, difficulty, playerSymbol);
         games.put(id, game);
         return game;
     }
 
-    public GameState requireGame(UUID gameId) {
-        GameState game = games.get(gameId);
+    public PlayableGame requireGame(UUID gameId) {
+        PlayableGame game = games.get(gameId);
         if (game == null) {
-            throw new IllegalArgumentException("Spiel nicht gefunden: " + gameId);
+            throw new IllegalArgumentException("Game not found: " + gameId);
+        }
+        return game;
+    }
+
+    public PlayableGame requireGame(UUID gameId, GameType expectedType) {
+        PlayableGame game = requireGame(gameId);
+        if (game.getGameType() != expectedType) {
+            throw new IllegalArgumentException("Game type does not match requested path.");
         }
         return game;
     }
@@ -58,17 +81,17 @@ public class GameService {
         return toView(requireGame(gameId));
     }
 
-    public GameView makeMove(UUID gameId, int cellIndex, PlayerSymbol symbol) {
+    public GameView makeMove(UUID gameId, int moveIndex, PlayerSymbol symbol) {
         if (symbol == null) {
-            throw new IllegalArgumentException("Symbol fehlt.");
+            throw new IllegalArgumentException("Symbol is required.");
         }
-        GameState game = requireGame(gameId);
+        PlayableGame game = requireGame(gameId);
         synchronized (game) {
             if (symbol != game.getPlayerSymbol()) {
-                throw new IllegalStateException("Du kannst nur mit deinem gewaehlten Symbol ziehen.");
+                throw new IllegalStateException("You can only play with your selected symbol.");
             }
 
-            game.makeMove(cellIndex, symbol);
+            game.makeMove(moveIndex, symbol);
             maybeLetBotPlay(game);
         }
 
@@ -91,7 +114,7 @@ public class GameService {
     }
 
     public GameStatisticsView getStatistics() {
-        List<GameState> snapshot = new ArrayList<>(games.values());
+        List<PlayableGame> snapshot = new ArrayList<>(games.values());
         long total = snapshot.size();
         long inProgress = snapshot.stream().filter(g -> g.getStatus() == GameStatus.IN_PROGRESS).count();
         long completed = total - inProgress;
@@ -101,7 +124,7 @@ public class GameService {
 
         double avgMoves = snapshot.stream()
                 .filter(g -> g.getStatus() != GameStatus.IN_PROGRESS)
-                .mapToInt(GameState::getMoveCount)
+                .mapToInt(PlayableGame::getMoveCount)
                 .average()
                 .orElse(0.0);
 
@@ -114,10 +137,10 @@ public class GameService {
         Map<String, DifficultyStatsView> byDifficulty = buildDifficultyStats(snapshot);
         List<GameStatisticsView.RecentGameView> recentCompleted = snapshot.stream()
                 .filter(g -> g.getFinishedAt() != null)
-                .sorted(Comparator.comparing(GameState::getFinishedAt).reversed())
+                .sorted(Comparator.comparing(PlayableGame::getFinishedAt).reversed())
                 .limit(10)
                 .map(g -> new GameStatisticsView.RecentGameView(
-                        g.getId(),
+                        g.getGameType().name(),
                         g.getDifficulty().name(),
                         g.getWinnerType().name(),
                         g.getMoveCount(),
@@ -139,13 +162,23 @@ public class GameService {
         );
     }
 
-    private Map<String, DifficultyStatsView> buildDifficultyStats(List<GameState> snapshot) {
+    private PlayableGame createByType(GameType gameType, UUID id, Difficulty difficulty, PlayerSymbol playerSymbol) {
+        if (gameType == GameType.TICTACTOE) {
+            return GameState.create(id, difficulty, playerSymbol);
+        }
+        if (gameType == GameType.CONNECT4) {
+            return ConnectFourState.create(id, difficulty, playerSymbol);
+        }
+        throw new IllegalArgumentException("Unknown game type: " + gameType);
+    }
+
+    private Map<String, DifficultyStatsView> buildDifficultyStats(List<PlayableGame> snapshot) {
         Map<Difficulty, DifficultyAccumulator> accumulators = new EnumMap<>(Difficulty.class);
         for (Difficulty difficulty : Difficulty.values()) {
             accumulators.put(difficulty, new DifficultyAccumulator());
         }
 
-        for (GameState game : snapshot) {
+        for (PlayableGame game : snapshot) {
             DifficultyAccumulator acc = accumulators.get(game.getDifficulty());
             acc.totalGames++;
             if (game.getStatus() == GameStatus.IN_PROGRESS) {
@@ -177,20 +210,42 @@ public class GameService {
         return result;
     }
 
-    private void maybeLetBotPlay(GameState game) {
+    private void maybeLetBotPlay(PlayableGame game) {
         if (game.getStatus() != GameStatus.IN_PROGRESS) {
             return;
         }
         if (game.getCurrentTurn() == game.getPlayerSymbol()) {
             return;
         }
+
         PlayerSymbol botSymbol = game.getBotSymbol();
-        BotStrategy strategy = botsByDifficulty.get(game.getDifficulty());
-        if (strategy == null) {
-            throw new IllegalStateException("Keine Bot-Strategie fuer Schwierigkeit " + game.getDifficulty());
+        if (game.getGameType() == GameType.TICTACTOE) {
+            playTicTacToeBot((GameState) game, botSymbol);
+            return;
         }
-        int botMove = strategy.chooseMove(game, botSymbol);
-        game.makeMove(botMove, botSymbol);
+        if (game.getGameType() == GameType.CONNECT4) {
+            playConnect4Bot((ConnectFourState) game, botSymbol);
+            return;
+        }
+        throw new IllegalStateException("Unsupported game type for bot.");
+    }
+
+    private void playTicTacToeBot(GameState game, PlayerSymbol botSymbol) {
+        BotStrategy strategy = tttBotsByDifficulty.get(game.getDifficulty());
+        if (strategy == null) {
+            throw new IllegalStateException("No bot strategy configured for difficulty " + game.getDifficulty());
+        }
+        int move = strategy.chooseMove(game, botSymbol);
+        game.makeMove(move, botSymbol);
+    }
+
+    private void playConnect4Bot(ConnectFourState game, PlayerSymbol botSymbol) {
+        ConnectFourBotStrategy strategy = connect4BotsByDifficulty.get(game.getDifficulty());
+        if (strategy == null) {
+            throw new IllegalStateException("No bot strategy configured for difficulty " + game.getDifficulty());
+        }
+        int column = strategy.chooseColumn(game, botSymbol);
+        game.makeMove(column, botSymbol);
     }
 
     private void removeEmitter(UUID gameId, SseEmitter emitter) {
@@ -218,14 +273,17 @@ public class GameService {
         }
     }
 
-    private GameView toView(GameState game) {
+    private GameView toView(PlayableGame game) {
         return new GameView(
                 game.getId(),
+                game.getGameType(),
                 game.getDifficulty(),
                 game.getPlayerSymbol(),
                 game.getCurrentTurn(),
                 game.getStatus(),
                 game.getBoardCopy(),
+                game.getRows(),
+                game.getCols(),
                 game.getCreatedAt(),
                 game.getTurnStartedAt()
         );

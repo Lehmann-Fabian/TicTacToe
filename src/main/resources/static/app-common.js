@@ -158,6 +158,12 @@
         return t("winner_none");
     }
 
+    function formatGameType(value) {
+        if (value === "TICTACTOE") return t("game_type_ttt");
+        if (value === "CONNECT4") return t("game_type_c4");
+        return value || "-";
+    }
+
     function parseErrorMessage(response, fallbackMessage) {
         var fallback = fallbackMessage || "Request failed.";
         var contentType = response.headers.get("content-type") || "";
@@ -202,6 +208,7 @@
         setFooterCopyright: setFooterCopyright,
         formatDifficulty: formatDifficulty,
         formatWinner: formatWinner,
+        formatGameType: formatGameType,
         parseErrorMessage: parseErrorMessage
     };
 })();

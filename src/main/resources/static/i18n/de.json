@@ -27,14 +27,19 @@
   "recent_completed": "Letzte abgeschlossene Spiele",
   "no_recent_games": "Noch keine abgeschlossenen Spiele",
   "winner": "Sieger",
+  "game_type": "Spielart",
   "moves": "Zuege",
   "duration_seconds": "Dauer (s)",
 
   "games_title": "Spieleauswahl",
-  "ttt_name": "TikTakToe",
+  "ttt_name": "TicTacToe",
+  "c4_name": "Vier Gewinnt",
+  "c4_subtitle": "7x7 Klassiker mit fallenden Steinen gegen Bot.",
+  "config_game": "Spiel konfigurieren",
+  "selected_game": "Ausgewaehltes Spiel: {game}",
   "ttt_subtitle": "3x3 Klassiker gegen Bot (Leicht, Mittel, Schwer).",
   "start_game": "Spiel starten",
-  "config_ttt": "TikTakToe konfigurieren",
+  "config_ttt": "TicTacToe konfigurieren",
   "game_symbol": "Spielsymbol",
   "cancel": "Abbrechen",
   "start": "Starten",
@@ -44,7 +49,7 @@
   "error_invalid_id": "Die Spiel-ID in der URL ist ungueltig. Bitte starte ein neues Spiel.",
   "error_game_not_found": "Dieses Spiel wurde nicht gefunden (z. B. alter Link nach Server-Neustart). Bitte starte ein neues Spiel.",
 
-  "ttt_title": "TikTakToe",
+  "ttt_title": "TicTacToe",
   "your_symbol": "Du spielst als",
   "current_turn": "Aktuell dran",
   "wait_time": "Wartezeit aktueller Zug",
@@ -68,5 +73,7 @@
   "winner_player": "Spieler",
   "winner_bot": "Bot",
   "winner_draw": "Unentschieden",
-  "winner_none": "-"
+  "winner_none": "-",
+  "game_type_ttt": "TicTacToe",
+  "game_type_c4": "Vier Gewinnt"
 }

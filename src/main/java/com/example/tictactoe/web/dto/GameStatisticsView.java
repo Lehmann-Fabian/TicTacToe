@@ -2,7 +2,6 @@ package com.example.tictactoe.web.dto;
 
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 public record GameStatisticsView(
         long totalGames,
@@ -17,7 +16,7 @@ public record GameStatisticsView(
         List<RecentGameView> recentCompletedGames
 ) {
     public record RecentGameView(
-            UUID gameId,
+            String gameType,
             String difficulty,
             String winner,
             int moves,

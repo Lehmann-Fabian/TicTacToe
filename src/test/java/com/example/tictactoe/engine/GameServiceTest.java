@@ -10,7 +10,7 @@ class GameServiceTest {
     @Test
     void makeMoveAcceptsValidPlayerMove() {
         GameService service = new GameService();
-        GameState game = service.createGame(Difficulty.HARD, PlayerSymbol.O);
+        PlayableGame game = service.createGame(Difficulty.HARD, PlayerSymbol.O);
 
         var view = service.makeMove(game.getId(), 4, PlayerSymbol.O);
 
@@ -21,11 +21,11 @@ class GameServiceTest {
     @Test
     void makeMoveRejectsDifferentSymbolThanPlayer() {
         GameService service = new GameService();
-        GameState game = service.createGame(Difficulty.MEDIUM, PlayerSymbol.O);
+        PlayableGame game = service.createGame(Difficulty.MEDIUM, PlayerSymbol.O);
 
         IllegalStateException ex = assertThrows(IllegalStateException.class,
                 () -> service.makeMove(game.getId(), 0, PlayerSymbol.X));
-        assertEquals("Du kannst nur mit deinem gewaehlten Symbol ziehen.", ex.getMessage());
+        assertEquals("You can only play with your selected symbol.", ex.getMessage());
     }
 
     @Test
@@ -34,18 +34,18 @@ class GameServiceTest {
 
         IllegalArgumentException diffEx = assertThrows(IllegalArgumentException.class,
                 () -> service.createGame(null, PlayerSymbol.X));
-        assertEquals("Schwierigkeit fehlt.", diffEx.getMessage());
+        assertEquals("Difficulty is required.", diffEx.getMessage());
 
         IllegalArgumentException symbolEx = assertThrows(IllegalArgumentException.class,
                 () -> service.createGame(Difficulty.EASY, null));
-        assertEquals("Spielersymbol fehlt.", symbolEx.getMessage());
+        assertEquals("Player symbol is required.", symbolEx.getMessage());
     }
 
     @Test
     void statisticsContainTotalsAndDifficultyBreakdown() {
         GameService service = new GameService();
         service.createGame(Difficulty.EASY, PlayerSymbol.X);
-        GameState hardGame = service.createGame(Difficulty.HARD, PlayerSymbol.X);
+        PlayableGame hardGame = service.createGame(Difficulty.HARD, PlayerSymbol.X);
         service.makeMove(hardGame.getId(), 0, PlayerSymbol.X);
 
         var stats = service.getStatistics();
@@ -54,5 +54,18 @@ class GameServiceTest {
         assertEquals(0, stats.completedGames());
         assertEquals(1, stats.byDifficulty().get("EASY").totalGames());
         assertEquals(1, stats.byDifficulty().get("HARD").totalGames());
+    }
+
+    @Test
+    void createConnectFourGameAndAcceptColumnMove() {
+        GameService service = new GameService();
+        PlayableGame game = service.createGame(GameType.CONNECT4, Difficulty.MEDIUM, PlayerSymbol.X);
+
+        var view = service.makeMove(game.getId(), 3, PlayerSymbol.X);
+
+        assertEquals(GameType.CONNECT4, view.gameType());
+        assertEquals(7, view.rows());
+        assertEquals(7, view.cols());
+        assertEquals(PlayerSymbol.X, view.board()[45]);
     }
 }

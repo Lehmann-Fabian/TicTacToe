@@ -13,7 +13,7 @@ public class MediumBot implements BotStrategy {
         PlayerSymbol[] board = game.getBoardCopy();
         List<Integer> moves = BotLogicUtil.availableMoves(board);
         if (moves.isEmpty()) {
-            throw new IllegalStateException("Kein Zug verfuegbar.");
+            throw new IllegalStateException("No move available.");
         }
 
         Integer winningMove = findWinningMove(board, botSymbol);

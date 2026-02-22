@@ -13,13 +13,13 @@ class GameStateTest {
 
     @Test
     void playerStartsFirstWithSelectedSymbol() {
-        GameState state = new GameState(UUID.randomUUID(), Difficulty.MEDIUM, PlayerSymbol.O);
+        GameState state = GameState.create(UUID.randomUUID(), Difficulty.MEDIUM, PlayerSymbol.O);
         assertEquals(PlayerSymbol.O, state.getCurrentTurn());
     }
 
     @Test
     void validMoveUpdatesBoardAndTurn() {
-        GameState state = new GameState(UUID.randomUUID(), Difficulty.EASY, PlayerSymbol.X);
+        GameState state = GameState.create(UUID.randomUUID(), Difficulty.EASY, PlayerSymbol.X);
         Instant previousTurnStart = state.getTurnStartedAt();
 
         state.makeMove(0, PlayerSymbol.X);
@@ -32,25 +32,25 @@ class GameStateTest {
 
     @Test
     void invalidMoveRejectedWhenWrongTurn() {
-        GameState state = new GameState(UUID.randomUUID(), Difficulty.EASY, PlayerSymbol.X);
+        GameState state = GameState.create(UUID.randomUUID(), Difficulty.EASY, PlayerSymbol.X);
         IllegalStateException ex = assertThrows(IllegalStateException.class,
                 () -> state.makeMove(0, PlayerSymbol.O));
-        assertEquals("Nicht dieser Spieler ist am Zug.", ex.getMessage());
+        assertEquals("It is not this player's turn.", ex.getMessage());
     }
 
     @Test
     void invalidMoveRejectedWhenCellAlreadyOccupied() {
-        GameState state = new GameState(UUID.randomUUID(), Difficulty.EASY, PlayerSymbol.X);
+        GameState state = GameState.create(UUID.randomUUID(), Difficulty.EASY, PlayerSymbol.X);
         state.makeMove(0, PlayerSymbol.X);
 
         IllegalStateException ex = assertThrows(IllegalStateException.class,
                 () -> state.makeMove(0, PlayerSymbol.O));
-        assertEquals("Das Feld ist bereits belegt.", ex.getMessage());
+        assertEquals("Cell is already occupied.", ex.getMessage());
     }
 
     @Test
     void detectsWinnerAndStopsGame() {
-        GameState state = new GameState(UUID.randomUUID(), Difficulty.EASY, PlayerSymbol.X);
+        GameState state = GameState.create(UUID.randomUUID(), Difficulty.EASY, PlayerSymbol.X);
         state.makeMove(0, PlayerSymbol.X);
         state.makeMove(3, PlayerSymbol.O);
         state.makeMove(1, PlayerSymbol.X);
@@ -61,6 +61,6 @@ class GameStateTest {
         assertEquals(PlayerSymbol.X, state.getBoardCopy()[2]);
         IllegalStateException ex = assertThrows(IllegalStateException.class,
                 () -> state.makeMove(5, PlayerSymbol.O));
-        assertEquals("Spiel ist bereits beendet.", ex.getMessage());
+        assertEquals("Game is already finished.", ex.getMessage());
     }
 }

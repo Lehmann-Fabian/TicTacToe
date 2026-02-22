@@ -14,7 +14,7 @@ public class HardBot implements BotStrategy {
     int chooseMove(PlayerSymbol[] board, PlayerSymbol botSymbol) {
         List<Integer> moves = BotLogicUtil.availableMoves(board);
         if (moves.isEmpty()) {
-            throw new IllegalStateException("Kein Zug verfuegbar.");
+            throw new IllegalStateException("No move available.");
         }
 
         int bestScore = Integer.MIN_VALUE;

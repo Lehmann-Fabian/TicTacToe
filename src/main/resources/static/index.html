@@ -63,7 +63,7 @@
             <table class="table table-sm align-middle">
                 <thead>
                 <tr>
-                    <th>ID</th>
+                    <th data-i18n="game_type">Spielart</th>
                     <th data-i18n="difficulty">Schwierigkeit</th>
                     <th data-i18n="winner">Sieger</th>
                     <th data-i18n="moves">Zuege</th>
@@ -79,11 +79,30 @@
 
     <section class="content-card card border-0 shadow-lg mx-auto p-4 p-md-5 w-100">
         <h2 class="h4 mb-4 text-center" data-i18n="games_title">Spieleauswahl</h2>
-        <div class="game-grid">
+        <div class="game-grid game-grid-2">
             <article class="game-tile card border-0 shadow-sm p-4 text-center">
                 <h3 class="h5 mb-2" data-i18n="ttt_name">TicTacToe</h3>
                 <p class="text-muted mb-4" data-i18n="ttt_subtitle">3x3 Klassiker gegen Bot (Easy, Medium, Hard).</p>
-                <button class="btn btn-primary" type="button" id="openStartModal" data-bs-toggle="modal" data-bs-target="#startModal" data-i18n="start_game">Spiel starten</button>
+                <button class="btn btn-primary game-start-btn" type="button"
+                        data-game-type="TICTACTOE"
+                        data-game-name-key="ttt_name"
+                        data-bs-toggle="modal"
+                        data-bs-target="#startModal"
+                        data-i18n="start_game">
+                    Spiel starten
+                </button>
+            </article>
+            <article class="game-tile card border-0 shadow-sm p-4 text-center">
+                <h3 class="h5 mb-2" data-i18n="c4_name">Vier Gewinnt</h3>
+                <p class="text-muted mb-4" data-i18n="c4_subtitle">7x7 Klassiker mit fallenden Steinen gegen Bot.</p>
+                <button class="btn btn-primary game-start-btn" type="button"
+                        data-game-type="CONNECT4"
+                        data-game-name-key="c4_name"
+                        data-bs-toggle="modal"
+                        data-bs-target="#startModal"
+                        data-i18n="start_game">
+                    Spiel starten
+                </button>
             </article>
         </div>
     </section>
@@ -94,10 +113,12 @@
         <div class="modal-content">
             <form id="startForm">
                 <div class="modal-header">
-                    <h1 class="modal-title fs-5" id="startModalLabel" data-i18n="config_ttt">TicTacToe konfigurieren</h1>
+                    <h1 class="modal-title fs-5" id="startModalLabel" data-i18n="config_game">Spiel konfigurieren</h1>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
+                    <input type="hidden" id="gameType" name="gameType" value="TICTACTOE">
+                    <p class="mb-3 text-muted small" id="selectedGameText"></p>
                     <div class="mb-3">
                         <label class="form-label fw-semibold" for="difficulty" data-i18n="difficulty">Schwierigkeit</label>
                         <select class="form-select" id="difficulty" name="difficulty">

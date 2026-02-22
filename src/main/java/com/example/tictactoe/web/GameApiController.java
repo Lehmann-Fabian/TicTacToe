@@ -30,8 +30,8 @@ public class GameApiController {
     @PostMapping
     public CreateGameResult createGame(@RequestBody CreateGameRequest request) {
         return runSafely(() -> {
-            var game = gameService.createGame(request.difficulty(), request.playerSymbol());
-            return new CreateGameResult(game.getId());
+            var game = gameService.createGame(request.gameType(), request.difficulty(), request.playerSymbol());
+            return new CreateGameResult(game.getId(), game.getGameType());
         });
     }
 

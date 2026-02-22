@@ -16,7 +16,7 @@ class BotStrategyTest {
     @Test
     void easyBotPicksOnlyFreeFields() {
         EasyRandomBot bot = new EasyRandomBot();
-        GameState game = new GameState(UUID.randomUUID(), Difficulty.EASY, PlayerSymbol.X);
+        GameState game = GameState.create(UUID.randomUUID(), Difficulty.EASY, PlayerSymbol.X);
         game.makeMove(0, PlayerSymbol.X);
         game.makeMove(4, PlayerSymbol.O);
 
@@ -28,7 +28,7 @@ class BotStrategyTest {
     @Test
     void mediumBotBlocksImmediateLoss() {
         MediumBot bot = new MediumBot();
-        GameState game = new GameState(UUID.randomUUID(), Difficulty.MEDIUM, PlayerSymbol.X);
+        GameState game = GameState.create(UUID.randomUUID(), Difficulty.MEDIUM, PlayerSymbol.X);
         game.makeMove(0, PlayerSymbol.X);
         game.makeMove(4, PlayerSymbol.O);
         game.makeMove(1, PlayerSymbol.X);

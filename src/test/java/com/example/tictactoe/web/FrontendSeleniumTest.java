@@ -1,6 +1,7 @@
 package com.example.tictactoe.web;
 
 import com.example.tictactoe.engine.Difficulty;
+import com.example.tictactoe.engine.GameType;
 import com.example.tictactoe.engine.GameService;
 import com.example.tictactoe.engine.PlayerSymbol;
 import org.junit.jupiter.api.AfterEach;
@@ -79,7 +80,23 @@ class FrontendSeleniumTest {
         assertTrue(text.startsWith("OK:"), "Expected no body-consumed error, got: " + text);
     }
 
+    @Test
+    void connect4PageLoadsByPath() {
+        UUID gameId = gameService.createGame(GameType.CONNECT4, Difficulty.EASY, PlayerSymbol.X).getId();
+        driver = new HtmlUnitDriver(true);
+
+        driver.get(connect4Url(gameId));
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+        wait.until(d -> !"-".equals(d.findElement(By.id("difficultyText")).getText()));
+
+        assertTrue(driver.findElement(By.id("playerSymbolText")).getText().equals("X"));
+    }
+
     private String gameUrl(UUID gameId) {
         return "http://localhost:" + port + "/game/tictactoe/" + gameId + "/";
+    }
+
+    private String connect4Url(UUID gameId) {
+        return "http://localhost:" + port + "/game/connect4/" + gameId + "/";
     }
 }

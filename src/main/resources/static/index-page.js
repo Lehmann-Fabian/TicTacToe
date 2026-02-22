@@ -5,11 +5,18 @@
     var recentGamesBody = document.getElementById("recentGamesBody");
     var globalErrorBanner = document.getElementById("globalErrorBanner");
     var globalErrorText = document.getElementById("globalErrorText");
+    var gameTypeInput = document.getElementById("gameType");
+    var selectedGameText = document.getElementById("selectedGameText");
+    var startModalLabel = document.getElementById("startModalLabel");
+    var startModal = document.getElementById("startModal");
+    var selectedGameNameKey = "ttt_name";
+    var pickerInitialized = false;
 
     AppCommon.boot(function () {
         renderDifficultyOptions();
         renderEmptyRecentGames();
         showErrorFromUrl();
+        initGamePicker();
         loadStats();
     }).then(function () {
         setInterval(loadStats, 4000);
@@ -20,6 +27,7 @@
         startErrorText.textContent = "";
 
         var payload = {
+            gameType: gameTypeInput.value,
             difficulty: document.getElementById("difficulty").value,
             playerSymbol: document.getElementById("playerSymbol").value
         };
@@ -42,12 +50,48 @@
                 if (!result.gameId) {
                     throw new Error(AppCommon.t("missing_game_id"));
                 }
-                window.location.href = "/game/tictactoe/" + encodeURIComponent(result.gameId) + "/";
+                var path = result.gameType === "CONNECT4" ? "connect4" : "tictactoe";
+                window.location.href = "/game/" + path + "/" + encodeURIComponent(result.gameId) + "/";
             })
             .catch(function (err) {
                 startErrorText.textContent = err.message;
             });
     });
+
+    function initGamePicker() {
+        if (pickerInitialized) {
+            renderSelectedGame();
+            return;
+        }
+        var buttons = Array.prototype.slice.call(document.querySelectorAll(".game-start-btn"));
+        buttons.forEach(function (button) {
+            button.addEventListener("click", function () {
+                applyGameSelectionFromButton(button);
+            });
+        });
+        if (startModal) {
+            startModal.addEventListener("show.bs.modal", function (event) {
+                var triggerButton = event.relatedTarget;
+                if (triggerButton && triggerButton.classList.contains("game-start-btn")) {
+                    applyGameSelectionFromButton(triggerButton);
+                }
+            });
+        }
+        pickerInitialized = true;
+        renderSelectedGame();
+    }
+
+    function applyGameSelectionFromButton(button) {
+        gameTypeInput.value = button.getAttribute("data-game-type") || "TICTACTOE";
+        selectedGameNameKey = button.getAttribute("data-game-name-key") || "ttt_name";
+        renderSelectedGame();
+    }
+
+    function renderSelectedGame() {
+        var gameName = AppCommon.t(selectedGameNameKey);
+        startModalLabel.textContent = AppCommon.t("config_game");
+        selectedGameText.textContent = AppCommon.t("selected_game", {game: gameName});
+    }
 
     function loadStats() {
         fetch("/api/games/stats")
@@ -106,7 +150,7 @@
         }
         recentGamesBody.innerHTML = games.map(function (game) {
             return "<tr>" +
-                "<td class=\"small\">" + game.gameId + "</td>" +
+                "<td>" + AppCommon.formatGameType(game.gameType) + "</td>" +
                 "<td>" + AppCommon.formatDifficulty(game.difficulty) + "</td>" +
                 "<td>" + AppCommon.formatWinner(game.winner) + "</td>" +
                 "<td>" + game.moves + "</td>" +

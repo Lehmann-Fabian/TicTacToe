@@ -2,13 +2,15 @@ package com.example.tictactoe.engine;
 
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.UUID;
 
 @Getter
-public class GameState {
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+public class GameState implements PlayableGame {
     private final UUID id;
     private final Difficulty difficulty;
     private final PlayerSymbol playerSymbol;
@@ -20,16 +22,30 @@ public class GameState {
     private Instant turnStartedAt;
     private Instant finishedAt;
 
-    public GameState(UUID id, Difficulty difficulty, PlayerSymbol playerSymbol) {
-        this.id = id;
-        this.difficulty = difficulty;
-        this.playerSymbol = playerSymbol;
-        this.board = new PlayerSymbol[9];
-        this.currentTurn = playerSymbol;
-        this.status = GameStatus.IN_PROGRESS;
-        this.createdAt = Instant.now();
-        this.turnStartedAt = this.createdAt;
-        this.finishedAt = null;
+    public static GameState create(UUID id, Difficulty difficulty, PlayerSymbol playerSymbol) {
+        Instant now = Instant.now();
+        GameState state = new GameState(id, difficulty, playerSymbol, new PlayerSymbol[9]);
+        state.currentTurn = playerSymbol;
+        state.status = GameStatus.IN_PROGRESS;
+        state.createdAt = now;
+        state.turnStartedAt = now;
+        state.finishedAt = null;
+        return state;
+    }
+
+    @Override
+    public GameType getGameType() {
+        return GameType.TICTACTOE;
+    }
+
+    @Override
+    public int getRows() {
+        return 3;
+    }
+
+    @Override
+    public int getCols() {
+        return 3;
     }
 
     public PlayerSymbol[] getBoardCopy() {
@@ -65,16 +81,16 @@ public class GameState {
 
     public void makeMove(int cellIndex, PlayerSymbol symbol) {
         if (status != GameStatus.IN_PROGRESS) {
-            throw new IllegalStateException("Spiel ist bereits beendet.");
+            throw new IllegalStateException("Game is already finished.");
         }
         if (cellIndex < 0 || cellIndex > 8) {
-            throw new IllegalArgumentException("Feldindex muss zwischen 0 und 8 liegen.");
+            throw new IllegalArgumentException("Cell index must be between 0 and 8.");
         }
         if (symbol != currentTurn) {
-            throw new IllegalStateException("Nicht dieser Spieler ist am Zug.");
+            throw new IllegalStateException("It is not this player's turn.");
         }
         if (board[cellIndex] != null) {
-            throw new IllegalStateException("Das Feld ist bereits belegt.");
+            throw new IllegalStateException("Cell is already occupied.");
         }
 
         board[cellIndex] = symbol;

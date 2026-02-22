@@ -12,7 +12,7 @@ public class EasyRandomBot implements BotStrategy {
         PlayerSymbol[] board = game.getBoardCopy();
         List<Integer> moves = BotLogicUtil.availableMoves(board);
         if (moves.isEmpty()) {
-            throw new IllegalStateException("Kein Zug verfuegbar.");
+            throw new IllegalStateException("No move available.");
         }
         int idx = ThreadLocalRandom.current().nextInt(moves.size());
         return moves.get(idx);

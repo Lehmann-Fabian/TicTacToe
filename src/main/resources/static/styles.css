@@ -47,6 +47,10 @@
     gap: 1rem;
 }
 
+.game-grid-2 {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -119,6 +123,7 @@
 .result-overlay {
     position: absolute;
     inset: 0;
+    z-index: 10;
     border-radius: 1rem;
     display: flex;
     align-items: center;
@@ -223,4 +228,101 @@
     font-size: 1.05rem;
     font-weight: 700;
     color: #083969;
+}
+
+.connect4-shell {
+    position: relative;
+    width: min(430px, 94vw);
+    padding-top: 4.4rem;
+}
+
+.connect4-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 1rem;
+}
+
+.connect4-board {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: repeat(7, 1fr);
+    z-index: 1;
+}
+
+.c4-cell-coin {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    margin: 2px;
+}
+
+.c4-coin {
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: radial-gradient(circle at 35% 32%, #f8fbff 0%, #d4e2ff 55%, #b8cdfa 100%);
+}
+
+.coin-x {
+    background: radial-gradient(circle at 30% 28%, #fff4bd 0%, #f8cd22 52%, #e29f00 100%);
+    box-shadow: inset 0 -7px 9px rgba(140, 79, 0, 0.35), 0 0 0 1px rgba(130, 78, 0, 0.2);
+}
+
+.coin-o {
+    background: radial-gradient(circle at 30% 28%, #ffd0c3 0%, #ff6b4f 54%, #d32f15 100%);
+    box-shadow: inset 0 -7px 9px rgba(126, 30, 16, 0.35), 0 0 0 1px rgba(104, 17, 5, 0.2);
+}
+
+.connect4-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    filter: drop-shadow(0 12px 24px rgba(14, 54, 136, 0.28));
+}
+
+.connect4-preview {
+    position: absolute;
+    width: 54px;
+    height: 54px;
+    aspect-ratio: 1 / 1;
+    border-radius: 999px;
+    transform: translateX(-50%);
+    top: 4px;
+    z-index: 6;
+    pointer-events: none;
+}
+
+.connect4-preview-drop {
+    z-index: 2;
+}
+
+.bot-aim-preview {
+    z-index: 6;
+    transition: left 110ms ease-in-out;
+}
+
+.bot-wiggle {
+    animation: bot-wiggle 320ms ease-in-out;
+}
+
+@keyframes bot-wiggle {
+    0% {
+        transform: translateX(-50%);
+    }
+    25% {
+        transform: translateX(calc(-50% - 6px));
+    }
+    70% {
+        transform: translateX(calc(-50% + 7px));
+    }
+    100% {
+        transform: translateX(-50%);
+    }
 }
